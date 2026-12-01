@@ -6,9 +6,10 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       CREATE_TOKEN: ${CREATE_TOKEN:-}
+      PORT: ${INTERNAL_PORT:-3000}
       TRUST_PROXY: ${TRUST_PROXY:-true}
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-3000}:${INTERNAL_PORT:-3000}"
     networks: [default, internal]
     depends_on: [redis]
   redis:
