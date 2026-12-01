@@ -53,7 +53,7 @@ async function initView() {
   const m = await fetch(`/api/secrets/${id}`);
   if (!m.ok) { $('#vtitle').textContent = 'Link non disponibile'; $('#vmsg').textContent = 'Il link è scaduto, è già stato utilizzato il numero di volte consentito oppure non esiste.'; return; }
   const { protected: prot } = await m.json();
-  $('#vmsg').textContent = 'Il segreto verrà mostrato una sola volta per questo utilizzo. Procedi solo se sei pronto a copiarlo.';
+  $('#vmsg').textContent = 'L’informazione riservata verrà mostrata una sola volta per questo utilizzo. Procedi solo se sei pronto a copiarla.';
   $('#vpass').hidden = !prot; $('#reveal').hidden = false;
   $('#reveal').onclick = async () => {
     $('#verr').textContent = '';
@@ -65,7 +65,7 @@ async function initView() {
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(d.iv) }, key, b64d(d.ct));
       $('#plain').textContent = dec.decode(pt);
       $('#plain').hidden = false; $('#vcopy').hidden = false; $('#reveal').hidden = true; $('#vpass').hidden = true;
-      $('#vmsg').textContent = d.remaining > 0 ? `Utilizzi rimanenti: ${d.remaining}.` : 'Questo era l’ultimo utilizzo: il segreto è stato eliminato dal server.';
+      $('#vmsg').textContent = d.remaining > 0 ? `Utilizzi rimanenti: ${d.remaining}.` : 'Questo era l’ultimo utilizzo: l’informazione riservata è stata eliminata dal server.';
       history.replaceState(null, '', location.pathname);
     } catch (e) {
       $('#verr').textContent = e.name === 'OperationError' ? 'Decifratura non riuscita: passphrase errata o link alterato. Un utilizzo è stato consumato.' : e.message;
