@@ -1,5 +1,6 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
+const TOKEN_KEY = 'secure_link_token';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64e = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -25,11 +26,19 @@ async function create() {
     const key = await getKey(keyB64, pass, salt);
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text));
     const headers = { 'Content-Type': 'application/json' };
-    if ($('#token').value) headers['x-token'] = $('#token').value;
+    const token = $('#token').value;
+    if (token) headers['x-token'] = token;
     const body = { ct: b64e(ct), iv: b64e(iv), views: +$('#views').value, ttl: +$('#ttl').value };
     if (salt) body.salt = b64e(salt);
     const r = await fetch('/api/secrets', { method: 'POST', headers, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error(r.status === 401 ? 'Token di accesso non valido.' : 'Creazione non riuscita. Riprova.');
+    if (!r.ok) {
+      if (r.status === 401) try { localStorage.removeItem(TOKEN_KEY); } catch {}
+      throw new Error(r.status === 401 ? 'Token di accesso non valido.' : 'Creazione non riuscita. Riprova.');
+    }
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {}
     const { id } = await r.json();
     $('#link').value = `${location.origin}/s/${id}#${keyB64}`;
     $('#out').hidden = false;
@@ -68,6 +77,7 @@ async function initView() {
 if (/^\/s\/[\w-]{22}$/.test(location.pathname)) initView();
 else {
   $('#create').hidden = false;
+  try { $('#token').value = localStorage.getItem(TOKEN_KEY) || ''; } catch {}
   $('#make').onclick = create;
   $('#copy').onclick = () => navigator.clipboard.writeText($('#link').value);
 }
