@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invio sicuro di password</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="create" hidden>
+    <h1>Invia una password con un link che si autodistrugge</h1>
+    <p class="lead">Il testo viene cifrato nel tuo browser. Il server conserva solo dati cifrati e non riceve mai la chiave.</p>
+    <label for="secret">Password o testo riservato</label>
+    <textarea id="secret" rows="3" maxlength="8000" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row">
+      <div><label for="views">Utilizzi consentiti</label>
+        <select id="views"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></div>
+      <div><label for="ttl">Scadenza</label>
+        <select id="ttl"><option value="3600">1 ora</option><option value="86400" selected>24 ore</option><option value="604800">7 giorni</option></select></div>
+    </div>
+    <label for="pass">Passphrase aggiuntiva (facoltativa)</label>
+    <input id="pass" type="password" autocomplete="new-password">
+    <p class="hint">Comunicala al destinatario su un canale diverso, ad esempio per telefono.</p>
+    <label for="token">Token di accesso (se richiesto)</label>
+    <input id="token" type="password" autocomplete="off">
+    <button id="make" type="button">Crea link</button>
+    <p id="cerr" class="err" role="alert"></p>
+    <div id="out" hidden>
+      <label for="link">Link da inviare</label>
+      <input id="link" readonly>
+      <button id="copy" type="button" class="ghost">Copia link</button>
+    </div>
+  </section>
+
+  <section id="view" hidden>
+    <h1 id="vtitle">Hai ricevuto un segreto</h1>
+    <p id="vmsg" class="lead"></p>
+    <div id="vpass" hidden>
+      <label for="vp">Passphrase</label>
+      <input id="vp" type="password" autocomplete="off">
+      <p class="hint">Una passphrase errata consuma comunque un utilizzo.</p>
+    </div>
+    <button id="reveal" type="button" hidden>Mostra il segreto</button>
+    <pre id="plain" hidden></pre>
+    <button id="vcopy" type="button" class="ghost" hidden>Copia</button>
+    <p id="verr" class="err" role="alert"></p>
+  </section>
+</main>
+</body>
+</html>
