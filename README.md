@@ -3,11 +3,11 @@
 Condivisione di password tramite link a utilizzi limitati, con cifratura lato client (AES-256-GCM).
 
 ## Avvio (con Nginx Proxy Manager)
-    cp .env.example .env     # impostare CREATE_TOKEN e PROXY_NETWORK
+    cp .env.example .env     # impostare CREATE_TOKEN, PORT e TRUST_PROXY (IP/CIDR del proxy)
     docker compose up -d --build
 
 In Nginx Proxy Manager, Proxy Host:
-- Forward Hostname: `secure-link-app` - Port: `3000` - Scheme: `http`
+- Forward Hostname: `<IP-macchina-docker>` - Port: `<PORT>` (default `3000`) - Scheme: `http`
 - Block Common Exploits: attivo; Websockets: non necessari
 - SSL: certificato Let's Encrypt, Force SSL, HTTP/2, HSTS attivi
 - Scheda Advanced: `client_max_body_size 32k;`

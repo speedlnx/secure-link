@@ -1,6 +1,3 @@
-# Prerequisito: la rete Docker usata da Nginx Proxy Manager deve esistere come rete esterna.
-# Verifica il nome con:  docker inspect <container-npm> --format '{{json .NetworkSettings.Networks}}'
-# Imposta PROXY_NETWORK nel file .env (default: proxy).
 services:
   app:
     build: .
@@ -9,7 +6,10 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       CREATE_TOKEN: ${CREATE_TOKEN:-}
-    networks: [proxy, internal]       # nessuna porta pubblicata sull'host
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+    ports:
+      - "${PORT:-3000}:3000"
+    networks: [default, internal]
     depends_on: [redis]
   redis:
     image: redis:7-alpine
@@ -19,8 +19,5 @@ services:
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
     networks: [internal]
 networks:
-  proxy:
-    external: true
-    name: ${PROXY_NETWORK:-proxy}
   internal:
     internal: true                    # Redis senza accesso a Internet né ad altri container

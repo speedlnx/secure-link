@@ -10,6 +10,7 @@ const {
   REDIS_URL = 'redis://localhost:6379',
   PORT = 3000,
   CREATE_TOKEN = '',        // se valorizzato, la creazione richiede questo token
+  TRUST_PROXY = '',         // true, false oppure IP/CIDR del reverse proxy
   MAX_VIEWS = 20,
   MAX_TTL = 604800          // 7 giorni
 } = process.env;
@@ -26,7 +27,10 @@ redis.defineCommand('reveal', {
     return { d[1], d[2], d[3], v }`
 });
 
-const app = Fastify({ bodyLimit: 24 * 1024, trustProxy: true, logger: { level: 'warn' } });
+const tp = TRUST_PROXY.trim();
+const trustProxy = tp === 'false' ? false : tp === 'true' || !tp ? true : tp;
+
+const app = Fastify({ bodyLimit: 24 * 1024, trustProxy, logger: { level: 'warn' } });
 const root = fileURLToPath(new URL('./public', import.meta.url));
 
 await app.register(helmet, { referrerPolicy: { policy: 'no-referrer' }, hsts: { maxAge: 31536000 } });
